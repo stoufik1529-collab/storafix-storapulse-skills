@@ -1,0 +1,17 @@
+{
+  "name": "storapulse",
+  "description": "Free skills for online store owners: Google and AI visibility, product pages, customer service, emails, ads, stock, suppliers, competitors. By STORAFIX SASU, maker of Storapulse.",
+  "owner": {
+    "name": "STORAFIX SASU",
+    "url": "https://storapulse.com/?utm_source=github&utm_medium=readme&utm_campaign=storapulse-skills"
+  },
+  "plugins": [
+    {
+      "name": "storapulse-skills",
+      "source": "./",
+      "description": "17 skills for e-commerce: AI and Google visibility, llms.txt, structured data, product pages, customer service, cart emails, holidays, ads, social posts, restock, suppliers, niches, competitors, local SEO, keywords, AI traffic, and the Storapulse connector.",
+      "category": "e-commerce",
+      "tags": ["ecommerce", "seo", "geo", "ai-visibility", "shopify", "woocommerce", "customer-service", "marketing"]
+    }
+  ]
+}

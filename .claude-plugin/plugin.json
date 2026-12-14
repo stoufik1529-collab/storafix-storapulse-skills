@@ -1,0 +1,14 @@
+{
+  "name": "storapulse-skills",
+  "displayName": "Storapulse skills for online stores",
+  "description": "Free skills for online store owners: Google and AI visibility, product pages, customer service, emails, ads, stock, suppliers, competitors, local SEO and the Storapulse connector.",
+  "version": "1.0.0",
+  "author": {
+    "name": "STORAFIX SASU",
+    "url": "https://storapulse.com/?utm_source=github&utm_medium=readme&utm_campaign=storapulse-skills"
+  },
+  "homepage": "https://storapulse.com/?utm_source=github&utm_medium=readme&utm_campaign=storapulse-skills",
+  "repository": "https://github.com/storafix/storapulse-skills",
+  "license": "Apache-2.0",
+  "keywords": ["ecommerce", "seo", "geo", "llms-txt", "json-ld", "shopify", "woocommerce", "customer-service", "agent-skills"]
+}
