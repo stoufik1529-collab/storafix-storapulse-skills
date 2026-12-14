@@ -35,10 +35,10 @@ The skills are made by STORAFIX SASU, the company behind [Storapulse](https://st
 With the [skills CLI](https://github.com/vercel-labs/skills) (works with Claude Code, Cursor, GitHub Copilot and other agents):
 
 ```bash
-npx skills add storafix/storapulse-skills                         # choose skills and agents interactively
-npx skills add storafix/storapulse-skills --list                  # list the skills without installing
-npx skills add storafix/storapulse-skills --skill llms-txt        # install one skill
-npx skills add storafix/storapulse-skills --skill '*' -a claude-code -y
+npx skills add stoufik1529-collab/storafix-storapulse-skills                         # choose skills and agents interactively
+npx skills add stoufik1529-collab/storafix-storapulse-skills --list                  # list the skills without installing
+npx skills add stoufik1529-collab/storafix-storapulse-skills --skill llms-txt        # install one skill
+npx skills add stoufik1529-collab/storafix-storapulse-skills --skill '*' -a claude-code -y
 ```
 
 The skills CLI is a separate open source tool from Vercel Labs; see its documentation for its options and its own telemetry settings.
@@ -46,7 +46,7 @@ The skills CLI is a separate open source tool from Vercel Labs; see its document
 In Claude Code, as a plugin:
 
 ```
-/plugin marketplace add storafix/storapulse-skills
+/plugin marketplace add stoufik1529-collab/storafix-storapulse-skills
 /plugin install storapulse-skills@storapulse
 ```
 

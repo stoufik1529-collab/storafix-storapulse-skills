@@ -37,10 +37,10 @@ Elles sont faites par STORAFIX SASU, l'entreprise qui édite [Storapulse](https:
 Avec l'outil [skills](https://github.com/vercel-labs/skills) (marche avec Claude Code, Cursor, GitHub Copilot et d'autres agents) :
 
 ```bash
-npx skills add storafix/storapulse-skills                         # choisir les skills et les agents
-npx skills add storafix/storapulse-skills --list                  # voir la liste sans installer
-npx skills add storafix/storapulse-skills --skill llms-txt        # installer une seule skill
-npx skills add storafix/storapulse-skills --skill '*' -a claude-code -y
+npx skills add stoufik1529-collab/storafix-storapulse-skills                         # choisir les skills et les agents
+npx skills add stoufik1529-collab/storafix-storapulse-skills --list                  # voir la liste sans installer
+npx skills add stoufik1529-collab/storafix-storapulse-skills --skill llms-txt        # installer une seule skill
+npx skills add stoufik1529-collab/storafix-storapulse-skills --skill '*' -a claude-code -y
 ```
 
 L'outil skills est un logiciel libre séparé, édité par Vercel Labs ; voir sa documentation pour ses options et ses propres réglages de mesure d'usage.
@@ -48,7 +48,7 @@ L'outil skills est un logiciel libre séparé, édité par Vercel Labs ; voir sa
 Dans Claude Code, comme extension :
 
 ```
-/plugin marketplace add storafix/storapulse-skills
+/plugin marketplace add stoufik1529-collab/storafix-storapulse-skills
 /plugin install storapulse-skills@storapulse
 ```
 
