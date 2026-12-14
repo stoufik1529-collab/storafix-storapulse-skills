@@ -18,7 +18,8 @@ Checks:
   5. No secret or personal data: API key shapes, private keys, database URLs,
      credential words, e-mail addresses.
   6. Writing style: no em dash, no hype words.
-  7. README.md and README.fr.md list every skill; plugin manifests are valid.
+  7. README.md and README.fr.md list every skill; plugin manifests are valid,
+     and a skill count written in a manifest ("22 skills") matches the folders.
 Exit code 1 if anything fails.
 """
 import argparse
@@ -249,7 +250,7 @@ def check_readmes(errors, names, root=ROOT):
             errors.append(f"{readme}: lists '{n}' which does not exist")
 
 
-def check_manifests(errors, root=ROOT):
+def check_manifests(errors, root=ROOT, names=None):
     for f, required in ((".claude-plugin/marketplace.json", ("name", "owner", "plugins")),
                         (".claude-plugin/plugin.json", ("name", "description", "version", "license"))):
         p = os.path.join(root, f)
@@ -268,6 +269,12 @@ def check_manifests(errors, root=ROOT):
                     errors.append(f"{f}: plugins[{i}].source must start with ./ and not contain ..")
         if f.endswith("plugin.json") and data.get("license") != "Apache-2.0":
             errors.append(f"{f}: license must be Apache-2.0")
+        if names is not None:
+            texts = [data.get("description", "")] + [pl.get("description", "") for pl in data.get("plugins", [])]
+            for t in texts:
+                for n in re.findall(r"\b(\d+) skills\b", str(t)):
+                    if int(n) != len(names):
+                        errors.append(f"{f}: says {n} skills, the library has {len(names)}")
 
 
 def check_online(urls):
@@ -298,7 +305,7 @@ def run(root=ROOT, online=False):
         check_skill(os.path.join(sk, n), n, errors)
     urls = check_files(errors, root)
     check_readmes(errors, names, root)
-    check_manifests(errors, root)
+    check_manifests(errors, root, names)
     bad = check_online(urls) if online else []
     return names, errors, bad
 

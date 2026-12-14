@@ -1,6 +1,6 @@
 {
   "name": "storapulse",
-  "description": "Free skills for online store owners: Google and AI visibility, product pages, customer service, emails, ads, stock, suppliers, competitors. By STORAFIX SASU, maker of Storapulse.",
+  "description": "Free skills for online store owners: GEO and AI SEO (be cited by ChatGPT, Claude, Gemini, Perplexity), Google SEO, product pages, customer service, emails, ads, stock, suppliers, competitors. By STORAFIX SASU, maker of Storapulse.",
   "owner": {
     "name": "STORAFIX SASU",
     "url": "https://storapulse.com/?utm_source=github&utm_medium=readme&utm_campaign=storapulse-skills"
@@ -9,9 +9,9 @@
     {
       "name": "storapulse-skills",
       "source": "./",
-      "description": "17 skills for e-commerce: AI and Google visibility, llms.txt, structured data, product pages, customer service, cart emails, holidays, ads, social posts, restock, suppliers, niches, competitors, local SEO, keywords, AI traffic, and the Storapulse connector.",
+      "description": "22 skills for e-commerce: GEO / AEO / AI SEO audit, content that AI assistants cite, AI recommendation test, brand entity, on-page SEO, AI visibility check, llms.txt, structured data, AI traffic, keywords, product pages, customer service, cart emails, holidays, ads, social posts, restock, suppliers, niches, competitors, local SEO, and the Storapulse connector.",
       "category": "e-commerce",
-      "tags": ["ecommerce", "seo", "geo", "ai-visibility", "shopify", "woocommerce", "customer-service", "marketing"]
+      "tags": ["ecommerce", "seo", "geo", "aeo", "ai-seo", "ai-visibility", "llms-txt", "shopify", "woocommerce", "customer-service", "marketing"]
     }
   ]
 }

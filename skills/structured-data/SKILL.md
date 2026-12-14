@@ -1,10 +1,10 @@
 ---
 name: structured-data
-description: Write and check schema.org JSON-LD for an online store (Product with Offer, Organization, FAQPage, BreadcrumbList, LocalBusiness) so search engines and AI assistants read prices, availability, policies and company details correctly. Use when a merchant asks for structured data, rich results, "schema markup", product markup, an FAQ block readable by machines, or company info for Google and AI. Includes an offline checker.
+description: Write and check schema.org JSON-LD for an online store (Product with Offer, Organization, FAQPage, BreadcrumbList, LocalBusiness) so search engines and AI assistants read prices, availability, policies and company details correctly, for SEO and for GEO, AEO and AI SEO. Use when a merchant asks for structured data, rich results, "schema markup", product markup, an FAQ block readable by machines, or company info for Google and AI. Includes an offline checker.
 license: Apache-2.0
 metadata:
   author: STORAFIX SASU
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Structured data (JSON-LD) for a store

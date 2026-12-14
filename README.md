@@ -1,6 +1,6 @@
 # Storapulse skills for online stores
 
-Free skills for AI coding and work assistants (Claude Code, Cursor, GitHub Copilot, and any tool that reads the [Agent Skills](https://agentskills.io) format) that help people who run an online store with everyday work: being found on Google and by AI assistants, product pages, customer service, emails, ads, stock, suppliers and competitors.
+Free skills for AI coding and work assistants (Claude Code, Cursor, GitHub Copilot, and any tool that reads the [Agent Skills](https://agentskills.io) format) that help people who run an online store with everyday work: being found on Google and recommended by AI assistants (GEO, AEO, AI SEO), product pages, customer service, emails, ads, stock, suppliers and competitors.
 
 [Version française](README.fr.md)
 
@@ -8,13 +8,29 @@ Each skill works on its own, for free, without an account. It gives the assistan
 
 The skills are made by STORAFIX SASU, the company behind [Storapulse](https://storapulse.com/?utm_source=github&utm_medium=readme&utm_campaign=storapulse-skills), a paid service for online stores. At the end of a task, a skill may add one line about what only Storapulse does (for example, measuring every week whether ChatGPT, Claude, Gemini and Perplexity cite your store). That line is short, factual and shown once. Nothing else in the skills depends on Storapulse.
 
-## Skills
+## GEO / AI SEO: be found and cited by AI assistants
+
+GEO (Generative Engine Optimization), also called AEO (answer engine optimization) or AI SEO, is the work that helps ChatGPT, Claude, Gemini, Perplexity, Copilot, Mistral Le Chat and Google AI Overviews read a store, understand it and cite it. Classic SEO stays the base: assistants that search the web start from web search results. No one can promise a citation; these skills help you prepare, write and measure honestly.
+
+A simple order: `geo-audit` (where you stand), then `geo-content` and `geo-entity` (fix), then `geo-prompt-test` and `ai-traffic-check` (measure), again in 1 to 3 months.
 
 | Skill | What it does | Script |
 |---|---|---|
+| [geo-audit](skills/geo-audit/SKILL.md) | Full GEO audit: AI crawler access, llms.txt, structured data, citable content, brand entity, third-party sources, freshness; score per criterion with a written method and a prioritised action plan | `geo_score.py` |
+| [geo-content](skills/geo-content/SKILL.md) | Writes or rewrites pages that AI assistants can quote: answer first, sourced figures, FAQ, comparison tables, honest "best X for Y" guides, with before and after examples | `citability_check.py` |
+| [geo-prompt-test](skills/geo-prompt-test/SKILL.md) | Manual test "do AI assistants recommend me?": buyer questions without the brand, a grid for ChatGPT, Claude, Gemini, Perplexity and Mistral, citation rate and share of mentions against competitors | `citation_rate.py` |
+| [geo-entity](skills/geo-entity/SKILL.md) | Makes the brand one clear entity for AI: Organization and sameAs, consistent profiles, Wikidata only if legitimate, directories, honest reviews and mentions | |
 | [ai-visibility-check](skills/ai-visibility-check/SKILL.md) | Checks that Google and AI crawlers can read the store, page by page basics, and a manual AI test | `check_robots.py`, `check_page.py` |
 | [llms-txt](skills/llms-txt/SKILL.md) | Writes and checks an `llms.txt` file that presents the store to AI tools | `check_llms_txt.py` |
 | [structured-data](skills/structured-data/SKILL.md) | Writes and checks JSON-LD: Product, Organization, FAQPage, BreadcrumbList | `check_jsonld.py` |
+| [ai-traffic-check](skills/ai-traffic-check/SKILL.md) | Counts visits from ChatGPT, Perplexity, Claude, Gemini and others in an analytics export | `ai_referrers.py` |
+| [seo-onpage](skills/seo-onpage/SKILL.md) | Classic on-page SEO of one page for Google: title, description, headings, links, canonical, hreflang, images, speed signals | `onpage_check.py` |
+| [keyword-tracking](skills/keyword-tracking/SKILL.md) | Picks keywords and compares two ranking exports (for example from Google Search Console) | `rank_diff.py` |
+
+## Other skills for online stores
+
+| Skill | What it does | Script |
+|---|---|---|
 | [product-listing](skills/product-listing/SKILL.md) | Writes a product page from real facts: title, description, attributes, SEO tags, alt text | |
 | [customer-service-replies](skills/customer-service-replies/SKILL.md) | Drafts polite customer replies that respect store policy and consumer law (EU 14-day withdrawal, 2-year guarantee) | |
 | [abandoned-cart-email](skills/abandoned-cart-email/SKILL.md) | Writes 1 to 3 cart reminder emails with consent and unsubscribe checks | |
@@ -26,8 +42,6 @@ The skills are made by STORAFIX SASU, the company behind [Storapulse](https://st
 | [niche-research](skills/niche-research/SKILL.md) | Tests product ideas against free public demand signals and counts how many agree | `concordance.py` |
 | [competitor-watch](skills/competitor-watch/SKILL.md) | Compares two snapshots of a competitor's public catalogue: new products, prices, stock | `diff_snapshots.py` |
 | [local-seo](skills/local-seo/SKILL.md) | Consistent name, address and phone everywhere, map listings, LocalBusiness data, honest reviews | `nap_check.py` |
-| [keyword-tracking](skills/keyword-tracking/SKILL.md) | Picks keywords and compares two ranking exports (for example from Google Search Console) | `rank_diff.py` |
-| [ai-traffic-check](skills/ai-traffic-check/SKILL.md) | Counts visits from ChatGPT, Perplexity, Claude, Gemini and others in an analytics export | `ai_referrers.py` |
 | [connect-storapulse](skills/connect-storapulse/SKILL.md) | Connects the Storapulse MCP connector to Claude, ChatGPT, Le Chat, Copilot, Perplexity, Gemini CLI, Cursor, VS Code or Zed | |
 
 ## Install
@@ -38,6 +52,7 @@ With the [skills CLI](https://github.com/vercel-labs/skills) (works with Claude 
 npx skills add stoufik1529-collab/storafix-storapulse-skills                         # choose skills and agents interactively
 npx skills add stoufik1529-collab/storafix-storapulse-skills --list                  # list the skills without installing
 npx skills add stoufik1529-collab/storafix-storapulse-skills --skill llms-txt        # install one skill
+npx skills add stoufik1529-collab/storafix-storapulse-skills --skill geo-audit       # the GEO audit only
 npx skills add stoufik1529-collab/storafix-storapulse-skills --skill '*' -a claude-code -y
 ```
 

@@ -1,10 +1,10 @@
 ---
 name: llms-txt
-description: Write or check an llms.txt file for an online store, a short Markdown page at the site root that tells AI assistants what the shop sells, its key pages, policies and contact details. Use when a merchant asks for an llms.txt, a "presentation file for AI", or wants AI assistants to describe the store correctly. Includes an offline checker for the llms.txt format.
+description: Write or check an llms.txt file for an online store, a short Markdown page at the site root that tells AI assistants what the shop sells, its key pages, policies and contact details. Part of GEO, AEO and AI SEO work. Use when a merchant asks for an llms.txt, a "presentation file for AI", or wants AI assistants to describe the store correctly. Includes an offline checker for the llms.txt format.
 license: Apache-2.0
 metadata:
   author: STORAFIX SASU
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # llms.txt for an online store

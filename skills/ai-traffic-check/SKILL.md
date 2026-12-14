@@ -1,10 +1,10 @@
 ---
 name: ai-traffic-check
-description: Measure how many visits an online store gets from AI assistants (ChatGPT, Perplexity, Claude, Gemini, Copilot, Le Chat and others) from an analytics or server log export, and explain how to see them in Google Analytics 4, Shopify or WooCommerce reports. Use when a merchant asks "do I get traffic from ChatGPT?", "how much of my traffic comes from AI?", wants an AI referral report, or wants to set up an AI traffic segment.
+description: Measure how many visits an online store gets from AI assistants (ChatGPT, Perplexity, Claude, Gemini, Copilot, Le Chat and others) from an analytics or server log export, and explain how to see them in Google Analytics 4, Shopify or WooCommerce reports. Useful to follow the results of GEO, AEO or AI SEO work. Use when a merchant asks "do I get traffic from ChatGPT?", "how much of my traffic comes from AI?", wants an AI referral report, or wants to set up an AI traffic segment.
 license: Apache-2.0
 metadata:
   author: STORAFIX SASU
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Traffic from AI assistants

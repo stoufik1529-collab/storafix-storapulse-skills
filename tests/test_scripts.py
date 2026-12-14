@@ -411,6 +411,211 @@ class AiReferrersTest(unittest.TestCase):
         self.assertEqual(self.m.classify("https://www.perplexity.ai/search", self.m.AI_DOMAINS), "Perplexity")
 
 
+class GeoScoreTest(unittest.TestCase):
+    m = load("geo-audit", "geo_score.py")
+
+    def test_template_covers_every_family(self):
+        rows = self.m.load(self.m.template_csv())
+        self.assertEqual({r["family"] for r in rows}, set(self.m.FAMILIES))
+        self.assertEqual(sum(w for w, _ in self.m.FAMILIES.values()), 100)
+        r = self.m.score(rows)
+        self.assertIsNone(r["overall"])  # nothing checked yet
+        self.assertEqual(r["coverage"], 0)
+
+    def test_method(self):
+        csv_text = (
+            "family,criterion,status,blocking,effort\n"
+            "crawler_access,robots,fail,yes,low\n"
+            "crawler_access,noindex,pass,yes,low\n"
+            "llms_txt,file,partial,,\n"
+            "entity,about,pass,,\n"
+            "entity,wikidata,na,,\n"
+            "freshness,dates,unknown,,\n"
+        )
+        r = self.m.score(self.m.load(csv_text))
+        self.assertEqual(r["families"]["crawler_access"], 50.0)
+        self.assertEqual(r["families"]["llms_txt"], 50.0)
+        self.assertEqual(r["families"]["entity"], 100.0)
+        self.assertIsNone(r["families"]["freshness"])
+        # (20 x 50 + 5 x 50 + 15 x 100) / (20 + 5 + 15)
+        self.assertEqual(r["overall"], 68.8)
+        self.assertEqual(r["coverage"], 0.8)  # 4 checked of 5 that apply
+        self.assertEqual(r["blocking_failures"], ["robots"])
+        self.assertEqual(r["actions"][0]["criterion"], "robots")
+        self.assertEqual(r["actions"][0]["gain"], 25.0)  # crawler_access 50 -> 100
+
+    def test_order_by_gain_per_effort(self):
+        csv_text = (
+            "family,criterion,status,effort\n"
+            "citable_content,guide,fail,high\n"
+            "citable_content,faq,fail,low\n"
+            "citable_content,answer,pass,low\n"
+        )
+        r = self.m.score(self.m.load(csv_text))
+        self.assertEqual([a["criterion"] for a in r["actions"]], ["faq", "guide"])
+        self.assertFalse(r["incomplete"])
+
+    def test_errors(self):
+        for bad in ("family,criterion,status\nmagic,x,pass\n", "family,criterion,status\nentity,x,maybe\n",
+                    "family,criterion,status,effort\nentity,x,pass,huge\n", "family,criterion,status\nentity,,pass\n"):
+            with self.assertRaises(ValueError):
+                self.m.load(bad)
+
+    def test_cli(self):
+        r = run_cli("geo-audit", "geo_score.py", "--template")
+        self.assertEqual(r.returncode, 0)
+        self.assertTrue(r.stdout.startswith("family,criterion,blocking,effort,status,note"))
+        path = tmp("family;criterion;status;blocking\ncrawler_access;robots;fail;oui\nentity;about;partiel;\n")
+        r = run_cli("geo-audit", "geo_score.py", path)
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertIn("GEO score: 21.4 / 100", r.stdout)  # (20 x 0 + 15 x 50) / 35
+        self.assertIn("[fail, +57.1 pts, effort medium] robots", r.stdout)  # 78.57 - 21.43, rounded once
+        self.assertIn("BLOCKING", r.stdout)
+        bad = run_cli("geo-audit", "geo_score.py", tmp("family,criterion,status\nx,y,pass\n"))
+        self.assertEqual(bad.returncode, 2)
+
+
+class CitabilityTest(unittest.TestCase):
+    m = load("geo-content", "citability_check.py")
+
+    def test_good_markdown(self):
+        md = ("# Which yoga mat for a hard floor?\n\nA 6 mm rubber mat is the safest choice. It does not slide.\n\n"
+              "Last updated: 2026-11-30\n\n## How thick should it be?\n\nBetween 4 and 6 mm, says [a guide](https://www.example.org/g).\n\n"
+              "| Mat | Thickness |\n|---|---|\n| Home | 6 mm |\n")
+        r = self.m.analyse(md, "md")
+        self.assertEqual(r["issues"], [])
+        self.assertEqual(r["question_headings"], 2)
+        self.assertEqual(r["tables"], 1)
+        self.assertEqual(r["first_paragraph_words"], 13)
+
+    def test_weak_html(self):
+        long_intro = "Discover our amazing mats, the best choice and number one. " + "word " * 70
+        html = (f"<html><body><header><h1>Mats</h1></header><nav><p>Menu 1</p></nav><p>{long_intro}</p>"
+                "<p>Left open<p>Weighs 2 kg</body></html>")
+        r = self.m.analyse(html, "html")
+        levels = {i["message"].split(":")[0]: i["level"] for i in r["issues"]}
+        self.assertIn("No question heading", levels)
+        self.assertIn("No outbound link", levels)
+        self.assertEqual(r["claims_to_check"], ["best", "number one"])
+        self.assertGreater(r["first_paragraph_words"], 60)
+        self.assertEqual(r["sentences_with_figure"], 1)  # "Menu 1" in <nav> is skipped, "2 kg" is read
+        self.assertTrue(any("First paragraph" in i["message"] for i in r["issues"]))
+
+    def test_date_from_markup_and_no_false_claim(self):
+        html = ('<html><head><script type="application/ld+json">{"dateModified": "2026-12-01"}</script></head>'
+                "<body><h1>Size guide?</h1><p>Taille unique, garantie légale de 2 ans.</p></body></html>")
+        r = self.m.analyse(html, "html")
+        self.assertTrue(r["update_date"])
+        self.assertEqual(r["claims_to_check"], [])
+
+    def test_cli(self):
+        r = run_cli("geo-content", "citability_check.py", tmp("# T\n\nShort answer.\n", ".md"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("First paragraph: 2 words", r.stdout)
+        r = run_cli("geo-content", "citability_check.py", "-", "--format", "html", stdin="<h1>T</h1>")
+        self.assertIn("[high] No paragraph after the main heading", r.stdout)
+
+
+class CitationRateTest(unittest.TestCase):
+    m = load("geo-prompt-test", "citation_rate.py")
+
+    def grid(self, n_yes, n_no, assistant="ChatGPT", competitors=""):
+        lines = ["question,assistant,cited,rank,competitors,sources"]
+        lines += [f"q{i},{assistant},yes,1,{competitors},https://www.shop.example/p" for i in range(n_yes)]
+        lines += [f"r{i},{assistant},no,,{competitors},reddit.com" for i in range(n_no)]
+        return "\n".join(lines) + "\n"
+
+    def test_wilson(self):
+        lo, hi = self.m.wilson(5, 10)
+        self.assertAlmostEqual(lo, 0.2366, places=3)
+        self.assertAlmostEqual(hi, 0.7634, places=3)
+        self.assertEqual(self.m.wilson(0, 0), (0.0, 0.0))
+
+    def test_small_group_has_no_percentage(self):
+        rows, skipped = self.m.load(self.grid(2, 3) + "q9,ChatGPT,,,,\n")
+        self.assertEqual(skipped, 1)
+        r = self.m.analyse(rows, "Shop")
+        self.assertEqual(r["overall"]["cited"], 2)
+        self.assertIsNone(r["overall"]["rate"])
+        self.assertIsNone(r["share_of_mentions"])
+        self.assertTrue(r["small_sample"])
+
+    def test_rates_share_and_sources(self):
+        rows, _ = self.m.load(self.grid(4, 8, competitors="Brand A; Shop | brand-a"))
+        r = self.m.analyse(rows, "Shop", "https://shop.example/")
+        self.assertEqual(r["overall"]["rate"], round(4 / 12, 4))
+        self.assertEqual(r["competitors"], [("Brand A", 12)])  # "brand-a" is the same name; "Shop" is the brand
+        self.assertEqual(r["share_of_mentions"], round(4 / 16, 4))
+        self.assertEqual(r["ahead_of_brand"], [("Brand A", 12)])
+        self.assertEqual(dict(r["sources"]), {"shop.example": 4, "reddit.com": 8})
+        self.assertEqual(r["answers_citing_domain"], 4)
+        self.assertEqual(r["assistants"]["ChatGPT"]["average_rank"], 1)
+
+    def test_errors(self):
+        for bad in ("question,assistant\nq,a\n", "question,assistant,cited\nq,a,maybe\n",
+                    "question,assistant,cited,rank\nq,a,yes,first\n", "question,assistant,cited,rank\nq,a,yes,0\n"):
+            with self.assertRaises(ValueError):
+                self.m.load(bad)
+
+    def test_cli(self):
+        q = tmp("# comment\nWhere to buy linen?\nLinen or cotton?\n", ".txt")
+        r = run_cli("geo-prompt-test", "citation_rate.py", "--template", q, "--assistants", "ChatGPT, Gemini")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len(r.stdout.strip().splitlines()), 1 + 2 * 2)
+        self.assertIn(",Linen or cotton?,Gemini,", r.stdout)
+        r = run_cli("geo-prompt-test", "citation_rate.py", tmp(self.grid(5, 5)), "--brand", "Shop")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("5 of 10 = 50 % (95 % range 24 to 76 %)", r.stdout)
+        self.assertIn("SMALL SAMPLE", r.stdout)
+        r = run_cli("geo-prompt-test", "citation_rate.py", tmp(self.grid(1, 1)))
+        self.assertEqual(r.returncode, 2)  # --brand is required
+
+
+class OnPageTest(unittest.TestCase):
+    m = load("seo-onpage", "onpage_check.py")
+    GOOD = (
+        '<!doctype html><html lang="fr"><head><title>Robe midi en lin lavé, fabriquée au Portugal | Shop</title>'
+        '<meta name="description" content="Robe midi en lin lavé, tailles 34 à 46, livrée en 2 à 4 jours en France, retours gratuits sous 30 jours.">'
+        '<meta name="viewport" content="width=device-width"><link rel="canonical" href="https://shop.example/p/robe">'
+        '<link rel="alternate" hreflang="fr" href="https://shop.example/p/robe">'
+        '<link rel="alternate" hreflang="x-default" href="https://shop.example/en/p/robe">'
+        '<meta property="og:title" content="Robe"><meta property="og:image" content="https://shop.example/a.jpg">'
+        '<script src="/app.js" defer></script></head><body><h1>Robe midi en lin</h1><h2>Tailles</h2>'
+        '<img src="a.jpg" alt="Robe vue de face" width="800" height="1000">'
+        '<a href="/collections/robes">Toutes les robes</a><a href="https://other.example/">Source</a></body></html>'
+    )
+
+    def test_good_page(self):
+        r = self.m.analyse(self.GOOD, "https://shop.example/p/robe")
+        self.assertEqual(r["issues"], [])
+        self.assertEqual(r["links"], {"internal": 1, "external": 1})
+
+    def test_problems(self):
+        html = ('<html><head><title>Robe</title><meta name="robots" content="noindex">'
+                '<link rel="canonical" href="/p/other"><link rel="alternate" hreflang="english" href="/en/robe">'
+                '<script src="/x.js"></script></head><body><h1>A</h1><h4>B</h4>'
+                '<img src="x.jpg" loading="lazy"><a href="/a"></a><a href="/b" rel="nofollow">Click here</a>'
+                '<a href="/c"><img src="z.jpg" alt="Robe" width="1" height="1"></a></body></html>')
+        r = self.m.analyse(html, "https://shop.example/p/robe")
+        text = " ".join(i["message"] for i in r["issues"])
+        for expected in ("noindex", "Canonical points to another URL", "hreflang codes not valid: english",
+                         "must be absolute", "does not include this page", "without an alt attribute",
+                         "H1 -> H4", "lazy-loaded", "1 link(s) with no text", "click here", "marked nofollow",
+                         "without async or defer", "No meta viewport", "No meta description"):
+            self.assertIn(expected, text)
+        self.assertEqual([i["level"] for i in r["issues"] if "noindex" in i["message"]], ["high"])
+        self.assertNotIn("No internal link", text)  # an image link with alt text counts
+
+    def test_without_url_and_cli(self):
+        r = self.m.analyse(self.GOOD)
+        self.assertEqual(r["links"], {"total": 2})
+        out = run_cli("seo-onpage", "onpage_check.py", tmp(self.GOOD, ".html"), "--url", "https://shop.example/p/robe")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("No problem found by this check.", out.stdout)
+        bad = run_cli("seo-onpage", "onpage_check.py", tmp(self.GOOD, ".html"), "--url", "shop.example")
+        self.assertEqual(bad.returncode, 2)
+
+
 class AllScriptsHelpTest(unittest.TestCase):
     def test_help_runs(self):
         for skill in sorted(os.listdir(os.path.join(ROOT, "skills"))):

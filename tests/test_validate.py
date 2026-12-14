@@ -100,6 +100,12 @@ class ValidateBrokenCopyTest(unittest.TestCase):
         self.assertIn("unknown storapulse.com path /pricing", errs)
         self.assertIn("hype word 'unlock'", errs)
 
+    def test_skill_count_in_manifest(self):
+        path = os.path.join(self.root, ".claude-plugin", "marketplace.json")
+        n = len(v.skill_dirs(os.path.join(self.root, "skills")))
+        self.edit(f"{n} skills for", f"{n + 1} skills for", path)
+        self.assertTrue(any(f"says {n + 1} skills, the library has {n}" in e for e in self.errors()))
+
 
 if __name__ == "__main__":
     unittest.main()

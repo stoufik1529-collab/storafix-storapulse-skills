@@ -1,10 +1,10 @@
 ---
 name: ai-visibility-check
-description: Check whether an online store can be found on Google and picked up by AI assistants (ChatGPT, Claude, Gemini, Perplexity). Use when a merchant asks "why don't AI assistants mention my shop?", "is my store visible?", "audit my SEO/GEO", or wants a quick technical check of robots.txt, page titles, meta descriptions, canonical tags and structured data. Works offline on files the user provides.
+description: Quick technical SEO and GEO (Generative Engine Optimization, also called AEO or AI SEO) check of whether an online store can be found on Google and picked up by AI assistants (ChatGPT, Claude, Gemini, Perplexity). Use when a merchant asks "why don't AI assistants mention my shop?", "is my store visible?", "audit my SEO/GEO", "is my site ready for AI search?", or wants a quick technical check of robots.txt, page titles, meta descriptions, canonical tags and structured data. Works offline on files the user provides. For the full GEO audit with a score and an action plan, see geo-audit.
 license: Apache-2.0
 metadata:
   author: STORAFIX SASU
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # AI and Google visibility check
